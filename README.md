@@ -45,10 +45,29 @@ Architecture is auto-derived from the board name (fp3 is arm64, others are armhf
 
 ## Prerequisites
 
-You must flash lk2nd to the boot partition for these images to work:
+The phone boots these images with U-Boot, which the stock LK loads from the
+`boot` partition. Take `u-boot-fp2.img` or `u-boot-fp3.img` from the latest
+[Citronics/u-boot release](https://github.com/Citronics/u-boot/releases/latest)
+and, from LK fastboot (Volume Down at power-on), try it from RAM, then flash it:
 
-- **FP3**: Flash `lk2nd-msm8953.img` to `boot_a` partition.
-- **FP2**: Flash `lk2nd-20.0-hack-noscreen.img` to `boot` partition.
+```bash
+fastboot boot u-boot-fp2.img
+fastboot flash boot u-boot-fp2.img
+```
+
+The Fairphone 3 flashes `u-boot-fp3.img` to the boot partition of its active
+slot, and needs an empty overlay in its `dtbo` partition, as for lk2nd.
+
+A board that has a U-Boot environment saved with `saveenv` keeps the commands
+of its previous U-Boot: at the U-Boot prompt, run `env default -a` and
+`saveenv` after the update.
+
+lk2nd (`lk2nd-20.0-hack-noscreen.img` on the FP2, `lk2nd-msm8953.img` to
+`boot_a` on the FP3) still boots an image written to `userdata`, but not one
+on a microSD card or USB disk.
+
+Prebuilt images are in the
+[nightly release](https://github.com/Citronics/debos-citronics/releases/tag/nightly).
 
 Install debos and sparse image tools:
 
@@ -104,12 +123,10 @@ xz -dc ubuntu-lime-fp2.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=prog
 ```
 
 U-Boot tries the microSD card before the image in `userdata`. The Fairphone 2
-tries a USB disk first when its USB port is a host: on the Lime carrier, with
-an OTG adapter, or with `usb_mode=host` in the U-Boot environment. A Lime
-board therefore boots from a USB disk plugged into the carrier, with no
-system on the eMMC or microSD card; this takes a U-Boot from Citronics/u-boot
-with `usb_scan` in its environment, which rescans for a disk the hub misses
-after a reboot from Linux. The kernel command line names
+tries a USB disk first when its USB port is a host: on the Lime carrier in its
+default (DFLT) mode, with an OTG adapter, or with `usb_mode=host` in the U-Boot
+environment. A Lime board therefore boots from a USB disk plugged into the
+carrier, with no system on the eMMC or microSD card. The kernel command line names
 the root and boot filesystems by UUID, and the initramfs looks for them in the
 same order (USB, microSD, eMMC), so with the same image on two of them the
 copy that was booted runs. Images built before citronics-initramfs could find
