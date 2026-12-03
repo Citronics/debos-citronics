@@ -108,3 +108,8 @@ actions:
 
   - action: filesystem-deploy
     description: Deploying filesystem onto image
+
+  - action: run
+    description: Name the root and boot filesystems by UUID on the kernel command line
+    chroot: true
+    script: scripts/setup-root-reference.sh

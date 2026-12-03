@@ -94,6 +94,23 @@ img2simg ubuntu-lime-fp3.img sparse-ubuntu-lime-fp3.img
 fastboot flash userdata sparse-ubuntu-lime-fp3.img
 ```
 
+### microSD card or USB disk
+
+The same image boots from a microSD card or a USB disk, with U-Boot as the
+bootloader: write it to the whole card or disk, not to a partition.
+
+```bash
+xz -dc ubuntu-lime-fp2.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+U-Boot tries the microSD card before the image in `userdata`. The Fairphone 2
+tries a USB disk first when its USB port is a host: with an OTG adapter, or
+with `usb_mode=host` in the U-Boot environment. The kernel command line names
+the root and boot filesystems by UUID, and the initramfs looks for them in the
+same order (USB, microSD, eMMC), so with the same image on two of them the
+copy that was booted runs. Images built before citronics-initramfs could find
+a root by UUID name the eMMC partitions and boot from `userdata` only.
+
 ## Directory Structure
 
 ```
@@ -199,4 +216,4 @@ The board appears under Settings > Devices & services > MQTT. Entities, MQTT top
 
 ## Resizing the rootfs
 
-The rootfs expands automatically to fill the `userdata` partition during the first boot. Wait a few seconds for the process to complete.
+The rootfs expands automatically to fill the `userdata` partition, or the whole microSD card or USB disk, during the first boot. Wait a few seconds for the process to complete.
