@@ -104,10 +104,12 @@ xz -dc ubuntu-lime-fp2.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=prog
 ```
 
 U-Boot tries the microSD card before the image in `userdata`. The Fairphone 2
-tries a USB disk first when its USB port is a host: with an OTG adapter, or
-with `usb_mode=host` in the U-Boot environment. U-Boot does not drive the
-Lime carrier's USB ports, so a Lime board boots from the microSD card, not
-from a USB disk plugged into the carrier. The kernel command line names
+tries a USB disk first when its USB port is a host: on the Lime carrier, with
+an OTG adapter, or with `usb_mode=host` in the U-Boot environment. A Lime
+board therefore boots from a USB disk plugged into the carrier, with no
+system on the eMMC or microSD card; this takes a U-Boot from Citronics/u-boot
+with `usb_scan` in its environment, which rescans for a disk the hub misses
+after a reboot from Linux. The kernel command line names
 the root and boot filesystems by UUID, and the initramfs looks for them in the
 same order (USB, microSD, eMMC), so with the same image on two of them the
 copy that was booted runs. Images built before citronics-initramfs could find
