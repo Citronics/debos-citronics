@@ -128,6 +128,11 @@ actions:
     chroot: false
     command: cp ${ROOTDIR}/usr/share/doc/citronics-image/licenses.txt ${ARTIFACTDIR}/{{ $image }}.licenses.txt
 
+  - action: run
+    description: Nothing in the image identifies one board (machine ID, SSH host keys)
+    chroot: true
+    script: scripts/setup-device-identity.sh
+
   - action: image-partition
     imagename: {{ $image }}
     imagesize: 1792MB
