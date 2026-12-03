@@ -1,0 +1,18 @@
+[Unit]
+Description=Generate the missing SSH host keys of this board
+# Images ship without host keys, so that boards flashed from one image do not
+# share them. The initramfs gives each board its machine ID, so the boot is
+# not a first boot for systemd and sshd-keygen.service does not run.
+# Ordered before the service only: sockets come before basic.target, which
+# this service is ordered after, and a socket-activated sshd starts
+# ssh.service, so the keys are there for the first connection.
+Before=ssh.service sshd.service sshd-keygen.service
+ConditionPathIsReadWrite=/etc/ssh
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/ssh-keygen -A
+
+[Install]
+WantedBy=ssh.service multi-user.target
