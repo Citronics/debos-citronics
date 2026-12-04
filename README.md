@@ -8,23 +8,27 @@ The Citronics ecosystem consists of several specialized repositories that feed i
 
 ```
 citronics-kernel ──────────────────────────────┐
-citronics-firmware ─────────────────────────── ▼
-citronics-initramfs ───────────────────────► deb-packages (APT repo)
-unudhcpd-deb ──────────────────────────────────┘
+citronics-firmware ────────────────────────────┤
+citronics-initramfs ───────────────────────────┤
+unudhcpd-deb ──────────────────────────────────┼──► deb-packages (APT repo)
+limeboard-extras, limeboard-firmware ──────────┤
+modemmanager-deb ──────────────────────────────┘
                                                │
                                                ▼
                                         debos-citronics
                                        (builds disk images)
                                                │
                                                ▼
-                                     ubuntu.img / debian.img
-                                    (flashed via fastboot)
+                         <os>-lime-<board>.img.xz (nightly release):
+                 fastboot to userdata, or dd to a microSD card or USB disk
 ```
 
 - **citronics-kernel**: Kernel packaging for FP2 (armhf) and FP3 (arm64).
 - **citronics-firmware**: Firmware .deb packaging for FP2 and FP3.
 - **citronics-initramfs**: Custom initramfs with USB networking, rootfs resize, and debug shell.
 - **unudhcpd-deb**: USB DHCP daemon for device-side networking.
+- **limeboard-extras**, **limeboard-firmware**: the Lime header tools (`limeboard-io`, `limeboard-ha`) and its STM32 firmware.
+- **modemmanager-deb**: the patched ModemManager the images install.
 - **deb-packages**: GitHub Pages APT repo aggregating all the above — live at `https://citronics.github.io/deb-packages/`.
 - **debos-citronics**: THIS repo — builds bootable disk images using packages from the APT repo.
 
@@ -35,7 +39,7 @@ unudhcpd-deb ──────────────────────�
 | `fp2` | Fairphone 2 | armhf | lime |
 | `fp3` | Fairphone 3 | arm64 | lime |
 
-Architecture is auto-derived from the board name (fp3 is arm64, others are armhf). You can override it with `-t architecture:arm64` if needed.
+Pass the architecture with `-t architecture:armhf` (FP2) or `-t architecture:arm64` (FP3): the recipes do not derive it from the board.
 
 ## Available Recipes
 
@@ -95,7 +99,7 @@ sudo debos -t carrier:lime -t board:fp3 -t architecture:arm64 raspap.yaml
 
 ## Flashing
 
-After building, create a sparse image before flashing.
+Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that.
 
 ### Fairphone 2
 
@@ -167,7 +171,7 @@ debos-citronics/
 2. Create `boards/<board>/overlays/boot/extlinux/extlinux.conf` with appropriate kernel params.
 3. Create `boards/<board>/scripts/setup-networking.sh`.
 4. Create meta-package `citronics-<carrier>-<board>` in [deb-packages](https://github.com/Citronics/deb-packages).
-5. Build: `sudo debos -t carrier:lime -t board:<board> ubuntu.yaml`
+5. Build: `sudo debos -t carrier:lime -t board:<board> -t architecture:<arch> ubuntu.yaml`
 
 ## Adding a New Carrier
 
@@ -179,14 +183,24 @@ debos-citronics/
 2. Create `carriers/<carrier>/scripts/setup-carrier.sh`, run in the image after the overlays (it may do nothing).
 3. Create kernel and firmware repos for the new carrier.
 4. Add meta-packages to [deb-packages](https://github.com/Citronics/deb-packages).
-5. Build: `sudo debos -t carrier:<carrier> -t board:<board> ubuntu.yaml`
+5. Build: `sudo debos -t carrier:<carrier> -t board:<board> -t architecture:<arch> ubuntu.yaml`
 
 ## Post-boot setup
 
+Log in as `citro`, password `citro` (in the `sudo` group; root is locked).
+
+The FP2 images start the `lime-rig` entry of `extlinux.conf`: the device tree
+of the Lime carrier, with the display off and the 4.3 V minimum input voltage
+the carrier's supply needs. An FP2 used as a phone, with its display and
+battery, boots the `postmarketOS` entry: make it the `default` in
+`extlinux/extlinux.conf` on the image's first partition, or at the U-Boot
+prompt (a key on the serial console during the boot delay) run
+`setenv pxe_label_override postmarketOS; saveenv; boot`.
+
 ### Connecting over USB
 
-A phone whose USB port is a device (the Fairphone 3; not the Lime carrier,
-whose port is a host) is a USB network adapter to the computer it is
+A phone whose USB port is a device (the Fairphone 3, a Fairphone 2 phone,
+and the Lime carrier in Debug mode) is a USB network adapter to the computer it is
 plugged into, which gets an address from the phone over DHCP. Each phone
 has its own link, a /30 in `10.250.0.0/16` derived from its eMMC serial,
 so several phones on one computer never clash: the computer gets `.2` and
@@ -196,6 +210,10 @@ the phone is `.1`.
 ip -4 -br addr | grep 10.250     # e.g. enp0s20u2  UP  10.250.177.162/30
 ssh citro@10.250.177.161         # the same address, ending in .1
 ```
+
+In Default mode the Lime's USB port is a host and there is no USB link: use
+Ethernet (a USB adapter on the carrier), or set up Wi-Fi from the serial
+console.
 
 ### Using WiFi
 
