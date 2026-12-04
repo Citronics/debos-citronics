@@ -60,15 +60,11 @@ fastboot flash boot u-boot-fp2.img
 ```
 
 The Fairphone 3 flashes `u-boot-fp3.img` to the boot partition of its active
-slot, and needs an empty overlay in its `dtbo` partition, as for lk2nd.
+slot, and needs an empty overlay in its `dtbo` partition.
 
 A board that has a U-Boot environment saved with `saveenv` keeps the commands
 of its previous U-Boot: at the U-Boot prompt, run `env default -a` and
 `saveenv` after the update.
-
-lk2nd (`lk2nd-20.0-hack-noscreen.img` on the FP2, `lk2nd-msm8953.img` to
-`boot_a` on the FP3) still boots an image written to `userdata`, but not one
-on a microSD card or USB disk.
 
 Prebuilt images are in the
 [nightly release](https://github.com/Citronics/debos-citronics/releases/tag/nightly).

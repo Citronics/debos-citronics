@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Verify the boot partition contract: every file referenced by
-# extlinux.conf (what lk2nd actually loads) must exist under /boot.
+# extlinux.conf (what U-Boot loads) must exist under /boot.
 # A missing entry means an unbootable image, so fail the build here
 # rather than shipping a brick.
 
