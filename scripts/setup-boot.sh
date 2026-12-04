@@ -12,6 +12,15 @@ fi
 
 echo "Kernel version: $KVER"
 
+# citronics-bootset puts the kernel, its initramfs (made by the recipe's
+# update-initramfs step) and device trees in a boot set, /boot/<kver>_<n>/,
+# and points extlinux.conf at it: the layout kernel updates keep.
+if command -v citronics-bootset >/dev/null; then
+  citronics-bootset install "$KVER" "/boot/initrd.img-$KVER"
+  rm -f "/boot/System.map-$KVER" "/boot/config-$KVER" /boot/extlinux/extlinux.conf.old
+  exit 0
+fi
+
 deviceinfo_arch=""
 deviceinfo_dtb=""
 

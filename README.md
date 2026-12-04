@@ -193,6 +193,16 @@ battery, boots the `postmarketOS` entry: make it the `default` in
 prompt (a key on the serial console during the boot delay) run
 `setenv pxe_label_override postmarketOS; saveenv; boot`.
 
+### Kernel updates
+
+Kernel and initramfs updates come with apt, unattended-upgrades included.
+Each update is written to a new directory of `/boot` and becomes the boot
+kernel by one rename of `extlinux.conf`: an update that fails or is cut off
+leaves the previous kernel booting. The `previous` entry of `extlinux.conf`
+boots the last kernel that booted (`setenv pxe_label_override previous; boot`
+at the U-Boot prompt); `citronics-bootset status` shows both. See
+[citronics-initramfs](https://github.com/Citronics/citronics-initramfs#kernel-updates).
+
 ### Connecting over USB
 
 A phone whose USB port is a device (the Fairphone 3, a Fairphone 2 phone,
