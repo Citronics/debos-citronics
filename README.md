@@ -62,9 +62,10 @@ fastboot flash boot u-boot-fp2.img
 The Fairphone 3 flashes `u-boot-fp3.img` to the boot partition of its active
 slot, and needs an empty overlay in its `dtbo` partition.
 
-A board that has a U-Boot environment saved with `saveenv` keeps the commands
-of its previous U-Boot: at the U-Boot prompt, run `env default -a` and
-`saveenv` after the update.
+The Fairphone 2 U-Boot resets an environment saved by another U-Boot build
+when it starts. On the Fairphone 3, a board that has a U-Boot environment
+saved with `saveenv` keeps the commands of its previous U-Boot: at the U-Boot
+prompt, run `env default -a` and `saveenv` after the update.
 
 Prebuilt images are in the
 [nightly release](https://github.com/Citronics/debos-citronics/releases/tag/nightly).
@@ -200,8 +201,14 @@ Each update is written to a new directory of `/boot` and becomes the boot
 kernel by one rename of `extlinux.conf`: an update that fails or is cut off
 leaves the previous kernel booting. The `previous` entry of `extlinux.conf`
 boots the last kernel that booted (`setenv pxe_label_override previous; boot`
-at the U-Boot prompt); `citronics-bootset status` shows both. See
-[citronics-initramfs](https://github.com/Citronics/citronics-initramfs#kernel-updates).
+at the U-Boot prompt); `citronics-bootset status` shows both.
+
+On the Fairphone 2, with a U-Boot release from
+`citronics-2027.01-rc2-00132-gac962ea32180` on, a new kernel is a trial:
+U-Boot counts its boots, and when two of them fail (a panic, a hang, or no
+boot marked good 90 s after start) it boots the previous kernel, which then
+becomes the default again. See
+[citronics-initramfs](https://github.com/Citronics/initramfs#kernel-updates).
 
 ### Connecting over USB
 
