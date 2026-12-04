@@ -105,8 +105,12 @@ jobs:
           if [[ "$PRERELEASE" == "true" ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
+          for f in artifacts/*/*.img.xz artifacts/*/*.img.licenses.txt; do
+            (cd "$(dirname "$f")" && sha256sum "$(basename "$f")")
+          done > SHA256SUMS
           gh release create "${TAG}" \
             ${PRERELEASE_FLAG} \
             --title "${TAG}" \
             artifacts/**/*.img.xz \
-            artifacts/**/*.img.licenses.txt
+            artifacts/**/*.img.licenses.txt \
+            SHA256SUMS

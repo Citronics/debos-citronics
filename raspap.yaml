@@ -148,12 +148,12 @@ actions:
         # The initramfs mounts /boot from a device-mapper partition that udev
         # never marks ready: a boot-time fsck would wait 90 s for it, then fail.
         fsck: false
-        start: 0%
-        end: 128MB
+        start: 1MiB
+        end: 129MiB
         flags: [ boot ]
       - name: root
         fs: ext4
-        start: 128MB
+        start: 129MiB
         end: 100%
 
   - action: filesystem-deploy
