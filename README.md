@@ -50,9 +50,16 @@ Pass the architecture with `-t architecture:armhf` (FP2) or `-t architecture:arm
 ## Prerequisites
 
 The phone boots these images with U-Boot, which the stock LK loads from the
-`boot` partition. Take `u-boot-fp2.img` or `u-boot-fp3.img` from the latest
+`boot` partition. On the Fairphone 2 they also boot with the `lk2nd` that
+Lime boards are delivered with
+([lk2nd-noscreen](https://github.com/Citronics/lk2nd-noscreen/releases/tag/20.0-noscreen)),
+but only U-Boot falls back to the previous kernel after a failed update
+([Kernel updates](#kernel-updates)). Take `u-boot-fp2.img` or `u-boot-fp3.img`
+from the latest
 [Citronics/u-boot release](https://github.com/Citronics/u-boot/releases/latest)
-and, from LK fastboot (Volume Down at power-on), try it from RAM, then flash it:
+and, from LK fastboot (Volume Down at power-on; on the Lime carrier, Debug mode
+with the `DWN` and `TRIG` pins of the FP2 connector shorted at power-up), try
+it from RAM, then flash it:
 
 ```bash
 fastboot boot u-boot-fp2.img
@@ -68,12 +75,16 @@ saved with `saveenv` keeps the commands of its previous U-Boot: at the U-Boot
 prompt, run `env default -a` and `saveenv` after the update.
 
 Prebuilt images are in the
-[nightly release](https://github.com/Citronics/debos-citronics/releases/tag/nightly).
+[nightly release](https://github.com/Citronics/debos-citronics/releases/tag/nightly):
+`debian-lime-fp2.img.xz`, `ubuntu-lime-fp2.img.xz` and `raspap-lime-fp2.img.xz`
+(and their `-fp3` counterparts), with `SHA256SUMS`. Check a download with
+`sha256sum -c --ignore-missing SHA256SUMS`.
 
-Install debos and sparse image tools:
+Install the flashing tools, and debos to build images:
 
 ```bash
-sudo apt install debos android-sdk-libsparse-utils
+sudo apt install fastboot android-sdk-libsparse-utils xz-utils
+sudo apt install debos
 ```
 
 ## Building images
@@ -90,19 +101,29 @@ sudo debos -t carrier:lime -t board:fp3 -t architecture:arm64 ubuntu.yaml
 # FP2 — Debian
 sudo debos -t carrier:lime -t board:fp2 -t architecture:armhf debian.yaml
 
+# FP2 — RaspAP
+sudo debos -t carrier:lime -t board:fp2 -t architecture:armhf raspap.yaml
+
 # FP3 — RaspAP
 sudo debos -t carrier:lime -t board:fp3 -t architecture:arm64 raspap.yaml
 ```
 
+Without debos on the host, `build-image.sh` runs the build in Docker:
+`./build-image.sh --phone fp2 --carrier lime --suite debian --output debian-lime-fp2.img`
+(the defaults are `fp3`, `lime` and `ubuntu`).
+
 ## Flashing
 
-Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that.
+Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that, with the phone in fastboot mode (see [Prerequisites](#prerequisites)).
 
 ### Fairphone 2
+
+⚠️ Only flash the `userdata` partition.
 
 ```bash
 img2simg ubuntu-lime-fp2.img sparse-ubuntu-lime-fp2.img
 fastboot flash userdata sparse-ubuntu-lime-fp2.img
+fastboot reboot
 ```
 
 ### Fairphone 3
@@ -185,6 +206,11 @@ debos-citronics/
 ## Post-boot setup
 
 Log in as `citro`, password `citro` (in the `sudo` group; root is locked).
+Change the password before putting the board on a network you do not control.
+
+The RaspAP image keeps RaspAP's defaults for its web interface (user `admin`,
+password `secret`) and its access point (SSID `RaspAP`, passphrase
+`ChangeMe`, the board at `10.3.141.1`): change them at first login.
 
 The FP2 images start the `lime-rig` entry of `extlinux.conf`: the device tree
 of the Lime carrier, with the display off and the 4.3 V minimum input voltage
@@ -197,11 +223,14 @@ prompt (a key on the serial console during the boot delay) run
 ### Kernel updates
 
 Kernel and initramfs updates come with apt, unattended-upgrades included.
+By hand: `sudo apt update && sudo apt full-upgrade` (`apt upgrade` holds back
+a new kernel, which is a new package).
 Each update is written to a new directory of `/boot` and becomes the boot
 kernel by one rename of `extlinux.conf`: an update that fails or is cut off
 leaves the previous kernel booting. The `previous` entry of `extlinux.conf`
 boots the last kernel that booted (`setenv pxe_label_override previous; boot`
-at the U-Boot prompt); `citronics-bootset status` shows both.
+at the U-Boot prompt, on the serial console of a Lime board); `citronics-bootset
+status` shows both. Under lk2nd nothing falls back by itself.
 
 On the Fairphone 2, with a U-Boot release from
 `citronics-2027.01-rc2-00132-gac962ea32180` on, a new kernel is a trial:
@@ -225,7 +254,7 @@ ssh citro@10.250.177.161         # the same address, ending in .1
 ```
 
 In Default mode the Lime's USB port is a host and there is no USB link: use
-Ethernet (a USB adapter on the carrier), or set up Wi-Fi from the serial
+the carrier's Ethernet port (DHCP), or set up Wi-Fi from the serial
 console.
 
 ### Using WiFi
@@ -262,7 +291,7 @@ By hand: `dfu-util -e` reboots the STM32 into its ROM bootloader (also reached b
 `limeboard-ha` (one Python script on paho-mqtt, psutil and gpiozero) makes the board a Home Assistant device through MQTT discovery: the phone's system sensors, its accelerometer (with a tilt angle), gyroscope, magnetometer, and light and proximity sensors when present (every second), a reboot button, and the board's RGB LED (8 colours) and user button.
 
 1. In Home Assistant: install the Mosquitto broker add-on, add the MQTT integration, and create a user for the board (`homeassistant` is reserved by the add-on).
-2. On the board: set `MQTT_HOST`, `MQTT_USER` and `MQTT_PASSWORD` in `/etc/limeboard-ha.conf`, then `systemctl restart limeboard-ha`.
+2. On the board: `sudo limeboard-config ha setup` asks for the broker, user and password and turns the agent on (it is off until then).
 
 The board appears under Settings > Devices & services > MQTT. Entities, MQTT topics and design: `/usr/share/doc/limeboard-ha/README.md`.
 
