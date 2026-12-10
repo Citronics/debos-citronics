@@ -212,13 +212,18 @@ The RaspAP image keeps RaspAP's defaults for its web interface (user `admin`,
 password `secret`) and its access point (SSID `RaspAP`, passphrase
 `ChangeMe`, the board at `10.3.141.1`): change them at first login.
 
-The FP2 images start the `lime-rig` entry of `extlinux.conf`: the device tree
-of the Lime carrier, with the display off and the 4.3 V minimum input voltage
-the carrier's supply needs. An FP2 used as a phone, with its display and
-battery, boots the `postmarketOS` entry: make it the `default` in
-`extlinux/extlinux.conf` on the image's first partition, or at the U-Boot
-prompt (a key on the serial console during the boot delay) run
-`setenv pxe_label_override postmarketOS; saveenv; boot`.
+The FP2 images have one entry in `extlinux.conf`, `Fairphone2`, and the same
+image boots a phone and a Lime carrier: U-Boot detects the setup at each boot.
+A panel turns the display on; the Limeboard's USB hub (carrier in Default
+mode) selects the carrier's device tree, with the 4.3 V minimum input voltage
+its supply needs; a battery means a phone, never the carrier. U-Boot passes
+what it found to Linux as `citronics.carrier=`, `citronics.battery=` and
+`citronics.display=` on the command line. These images need U-Boot from the
+latest [Citronics/u-boot release](https://github.com/Citronics/u-boot/releases/latest),
+which selects the device tree. A device updated by apt keeps its old
+`postmarketOS` and `lime-rig` entries until it runs that U-Boot; at its first
+boot on it, `citronics-bootset migrate` converts `extlinux.conf` to the single
+entry.
 
 ### Kernel updates
 
