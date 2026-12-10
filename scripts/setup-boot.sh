@@ -46,10 +46,15 @@ else
 fi
 
 # deviceinfo may not declare the DTB (FP2's does not) — fall back to the
-# fdt entries in extlinux.conf, which is what the bootloader will load.
+# fdt entries in extlinux.conf, which is what the bootloader will load. An
+# fdtdir entry (FP2: `fdtdir /`) lets U-Boot pick the file at boot, so every
+# DTB the kernel package ships goes to /boot.
 if [ -z "$deviceinfo_dtb" ] && [ -f /boot/extlinux/extlinux.conf ]; then
   deviceinfo_dtb=$(awk '$1 == "fdt" { sub("^/", "", $2); print $2 }' /boot/extlinux/extlinux.conf | sort -u | tr '\n' ' ')
-  echo "deviceinfo_dtb not set, using extlinux.conf fdt entries: $deviceinfo_dtb"
+  if [ -z "${deviceinfo_dtb// /}" ] && grep -qE '^[[:space:]]*fdtdir[[:space:]]' /boot/extlinux/extlinux.conf; then
+    deviceinfo_dtb=$(cd "/usr/lib/linux-image-$KVER" 2>/dev/null && ls -- *.dtb qcom/*.dtb 2>/dev/null | tr '\n' ' ' || true)
+  fi
+  echo "deviceinfo_dtb not set, using the DTBs extlinux.conf loads: $deviceinfo_dtb"
 fi
 if [ -z "${deviceinfo_dtb// /}" ]; then
   echo "ERROR: no DTB configured ($DEVICEINFO and extlinux.conf both lack one)"

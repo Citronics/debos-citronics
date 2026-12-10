@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Verify the boot partition contract: every file referenced by
+# Verify the boot partition contract: every file and fdtdir referenced by
 # extlinux.conf (what U-Boot loads) must exist under /boot.
 # A missing entry means an unbootable image, so fail the build here
 # rather than shipping a brick.
@@ -21,6 +21,16 @@ while read -r key value _; do
         echo "OK: $key $value"
       else
         echo "ERROR: $CONF references '$value' but /boot$value is missing"
+        STATUS=1
+      fi
+      ;;
+    fdtdir)
+      # U-Boot loads ${fdtfile} from this directory: it must hold DTBs.
+      DTBS=$(find "/boot$value" -maxdepth 1 -name '*.dtb' -printf '%f ' 2>/dev/null || true)
+      if [ -n "$DTBS" ]; then
+        echo "OK: $key $value (${DTBS% })"
+      else
+        echo "ERROR: $CONF references directory '$value' but /boot$value holds no DTB"
         STATUS=1
       fi
       ;;
