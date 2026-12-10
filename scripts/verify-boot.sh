@@ -29,6 +29,13 @@ while read -r key value _; do
       DTBS=$(find "/boot$value" -maxdepth 1 -name '*.dtb' -printf '%f ' 2>/dev/null || true)
       if [ -n "$DTBS" ]; then
         echo "OK: $key $value (${DTBS% })"
+        # A Fairphone 2 U-Boot older than its setup detection asks for this
+        # name: without it, it boots the kernel on its own device tree.
+        if [ -f "/boot$value/qcom-msm8974pro-fairphone-fp2.dtb" ] &&
+           [ ! -f "/boot$value/qcom/msm8974-fairphone-fp2.dtb" ]; then
+          echo "ERROR: /boot$value lacks qcom/msm8974-fairphone-fp2.dtb, the phone tree for older U-Boot"
+          STATUS=1
+        fi
       else
         echo "ERROR: $CONF references directory '$value' but /boot$value holds no DTB"
         STATUS=1

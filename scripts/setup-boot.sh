@@ -77,6 +77,14 @@ for DTB in $deviceinfo_dtb; do
   fi
 done
 
+# A Fairphone 2 U-Boot older than its setup detection loads this name from
+# an fdtdir: give it the phone tree.
+if [ -f /boot/qcom-msm8974pro-fairphone-fp2.dtb ] &&
+   grep -qE '^[[:space:]]*fdtdir[[:space:]]+/[[:space:]]*$' /boot/extlinux/extlinux.conf; then
+  mkdir -p /boot/qcom
+  cp /boot/qcom-msm8974pro-fairphone-fp2.dtb /boot/qcom/msm8974-fairphone-fp2.dtb
+fi
+
 # The recipe's `update-initramfs -c -k all` enumerates kernels via
 # /boot/vmlinuz-*, which kernel postinst hooks may have removed — if no
 # initramfs was produced, generate it here explicitly by version.
