@@ -218,9 +218,11 @@ A panel turns the display on; the Limeboard's USB hub (carrier in Default
 mode) selects the carrier's device tree, with the 4.3 V minimum input voltage
 its supply needs; a battery means a phone, never the carrier. U-Boot passes
 what it found to Linux as `citronics.carrier=`, `citronics.battery=` and
-`citronics.display=` on the command line. These images need U-Boot from the
-latest [Citronics/u-boot release](https://github.com/Citronics/u-boot/releases/latest),
-which selects the device tree. A device updated by apt keeps its old
+`citronics.display=` on the command line. Flash U-Boot from the latest
+[Citronics/u-boot release](https://github.com/Citronics/u-boot/releases/latest)
+first: an older U-Boot boots these images with the phone's device tree, so a
+Lime carrier then has no second USB-A port and keeps the phone's 4.45 V input
+floor. A device updated by apt keeps its old
 `postmarketOS` and `lime-rig` entries until it runs that U-Boot; at its first
 boot on it, `citronics-bootset migrate` converts `extlinux.conf` to the single
 entry.
