@@ -258,27 +258,29 @@ console.
 What the computer needs:
 
 - a USB cable that carries data (not a charge-only cable);
-- a USB network driver (CDC NCM): Linux includes one;
+- a USB Ethernet driver: Linux includes one;
 - a DHCP client on the new network interface: NetworkManager, as on most
   desktop distributions, sets one up by itself;
 - no other network or VPN using `10.250.0.0/16`.
 
 Once the board has booted, it gives the computer an address in `10.250.x.x`.
 **The board's address is the computer's address minus 1** (last number only):
-if the computer got `10.250.177.162`, the board is `10.250.177.161`. Each
+if the computer got `10.250.180.146`, the board is `10.250.180.145`. Each
 board has its own pair of addresses, which stays the same across reboots,
-updates and reflashes, so several boards can be connected at once.
+updates and reflashes, so several boards can be connected at once. The
+computer's interface name may change each time the board boots; the
+addresses do not.
 
 ```sh
-ip -4 -br addr | grep ' 10\.250\.'    # e.g. enp0s20u2  UP  10.250.177.162/30
-ssh citro@10.250.177.161
+ip -4 -br addr | grep ' 10\.250\.'    # e.g. enx0a8a66a33021  UP  10.250.180.146/30
+ssh citro@10.250.180.145
 ```
 
 To print the login command of every board connected to the computer:
 
 ```sh
 ip -4 -br addr | awk '$3 ~ /^10\.250\./ { split($3, a, "[./]"); printf "%s  ssh citro@%s.%s.%s.%d\n", $1, a[1], a[2], a[3], a[4] - 1 }'
-# enp0s20u2  ssh citro@10.250.177.161
+# enx0a8a66a33021  ssh citro@10.250.180.145
 ```
 
 If no `10.250` address shows up:
@@ -286,8 +288,8 @@ If no `10.250` address shows up:
 - `ip -br link` should show a new interface (`enx…`, `enp…u…` or `usb0`)
   once the board has booted; if not, check the cable and, on a Lime carrier,
   Debug mode;
-- ask for an address on that interface: `sudo nmcli device connect <interface>`,
-  or `sudo dhclient <interface>` / `sudo dhcpcd <interface>` without
+- ask for an address on that interface: `nmcli device connect <interface>`,
+  or `sudo dhcpcd <interface>` / `sudo dhclient <interface>` without
   NetworkManager;
 - otherwise, log in on the serial console and read the board's address with
   `ip -4 -br addr show usb0`.
