@@ -49,11 +49,9 @@ Pass the architecture with `-t architecture:armhf` (FP2) or `-t architecture:arm
 
 ## Prerequisites
 
-On a Limeboard, follow the step-by-step procedure of
-[limeboard-releases](https://github.com/Citronics/limeboard-releases#restoring-a-limeboard),
-which flashes a validated set (U-Boot and system image tested together) or,
-[as described there](https://github.com/Citronics/limeboard-releases#flashing-another-image),
-the images of this repository.
+To restore a Limeboard to its validated software (U-Boot and system image
+tested together), see
+[limeboard-releases](https://github.com/Citronics/limeboard-releases#restoring-a-limeboard).
 
 The phone boots these images with U-Boot, which the stock LK loads from the
 `boot` partition. On the Fairphone 2 they also boot with `lk2nd`
@@ -120,7 +118,7 @@ Without debos on the host, `build-image.sh` runs the build in Docker:
 
 ## Flashing
 
-Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that, with the phone in fastboot mode (see [Prerequisites](#prerequisites)). On a Fairphone 2, flashing an `img2simg` sparse image takes about 11 minutes: the bootloader also writes the unused blocks. On a Limeboard, see [limeboard-releases](https://github.com/Citronics/limeboard-releases#flashing-another-image).
+Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that, with the phone in fastboot mode (see [Prerequisites](#prerequisites)). On a Fairphone 2, flashing an `img2simg` sparse image takes about 11 minutes: the bootloader also writes the unused blocks.
 
 ### Fairphone 2
 
