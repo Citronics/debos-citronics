@@ -49,9 +49,9 @@ Pass the architecture with `-t architecture:armhf` (FP2) or `-t architecture:arm
 
 ## Prerequisites
 
-To restore a Limeboard to its validated software (U-Boot and system image
+To upgrade or restore a Limeboard to its validated software (U-Boot and system image
 tested together), see
-[limeboard-releases](https://github.com/Citronics/limeboard-releases#restoring-a-limeboard).
+[limeboard-releases](https://github.com/Citronics/limeboard-releases#installing-a-release-set).
 
 The phone boots these images with U-Boot, which the stock LK loads from the
 `boot` partition. On the Fairphone 2 they also boot with `lk2nd`
