@@ -49,22 +49,26 @@ Pass the architecture with `-t architecture:armhf` (FP2) or `-t architecture:arm
 
 ## Prerequisites
 
+To restore a Limeboard to its validated software (U-Boot and system image
+tested together), see
+[limeboard-releases](https://github.com/Citronics/limeboard-releases#restoring-a-limeboard).
+
 The phone boots these images with U-Boot, which the stock LK loads from the
-`boot` partition. On the Fairphone 2 they also boot with the `lk2nd` that
-Lime boards are delivered with
+`boot` partition. On the Fairphone 2 they also boot with `lk2nd`
 ([lk2nd-noscreen](https://github.com/Citronics/lk2nd-noscreen/releases/tag/20.0-noscreen)),
 but only U-Boot falls back to the previous kernel after a failed update
 ([Kernel updates](#kernel-updates)). Take `u-boot-fp2.img` or `u-boot-fp3.img`
 from the latest
 [Citronics/u-boot release](https://github.com/Citronics/u-boot/releases/latest)
-and, from LK fastboot (Volume Down at power-on; on the Lime carrier, Debug mode
-with the `DWN` and `TRIG` pins of the FP2 connector shorted at power-up), try
-it from RAM, then flash it:
+and flash it from LK fastboot (Volume Down at power-on):
 
 ```bash
-fastboot boot u-boot-fp2.img
 fastboot flash boot u-boot-fp2.img
 ```
+
+To try a U-Boot build from RAM first, `fastboot boot u-boot-fp2.img` starts it
+without flashing; it leaves fastboot mode and boots the installed system, so
+enter fastboot mode again before flashing.
 
 The Fairphone 3 flashes `u-boot-fp3.img` to the boot partition of its active
 slot, and needs an empty overlay in its `dtbo` partition.
@@ -114,7 +118,7 @@ Without debos on the host, `build-image.sh` runs the build in Docker:
 
 ## Flashing
 
-Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that, with the phone in fastboot mode (see [Prerequisites](#prerequisites)).
+Decompress a downloaded image first (`xz -d ubuntu-lime-fp2.img.xz`), then make a sparse image of it and flash that, with the phone in fastboot mode (see [Prerequisites](#prerequisites)). On a Fairphone 2, flashing an `img2simg` sparse image takes about 11 minutes: the bootloader also writes the unused blocks.
 
 ### Fairphone 2
 
